@@ -33,7 +33,7 @@ jobs:
           cache: maven
 
       - name: Run backend tests
-        run: bash mvnw test
+        run: mvn test
 
   # frontend:
   #   name: Frontend tests and build
