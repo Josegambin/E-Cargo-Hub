@@ -68,7 +68,7 @@ public class GraphHopperClient {
         @SuppressWarnings("unchecked")
         List<List<Double>> coordinates = (List<List<Double>>) pointsMap.get("coordinates");
 
-        GeoLineStringDto geometry = GeoLineStringDto.builder().type("LineString").coordinates(coordinates).build();
+        GeoLineStringDto geometry = new GeoLineStringDto("LineString", coordinates);
 
         return new GraphHopperRouteResult(distance, time / 1000, // segundos
                 geometry);

@@ -77,8 +77,9 @@ public class VehicleServiceImpl implements VehicleService {
         VehicleEnergyTypeEnum configuredType = type != null ? type
                 : entity.getEnergyType() != null ? entity.getEnergyType() : VehicleEnergyTypeEnum.BATTERY_ELECTRIC;
         entity.setEnergyType(configuredType);
-        entity.setEnergyCapacity(capacity != null ? capacity : entity.getEnergyCapacity() != null
-                ? entity.getEnergyCapacity() : configuredType == VehicleEnergyTypeEnum.BATTERY_ELECTRIC ? 75.0 : 60.0);
+        entity.setEnergyCapacity(capacity != null ? capacity
+                : entity.getEnergyCapacity() != null ? entity.getEnergyCapacity()
+                        : configuredType == VehicleEnergyTypeEnum.BATTERY_ELECTRIC ? 75.0 : 60.0);
         entity.setEnergyConsumptionPer100(consumptionPer100 != null ? consumptionPer100
                 : entity.getEnergyConsumptionPer100() != null ? entity.getEnergyConsumptionPer100()
                         : configuredType == VehicleEnergyTypeEnum.BATTERY_ELECTRIC ? 18.0 : 8.0);

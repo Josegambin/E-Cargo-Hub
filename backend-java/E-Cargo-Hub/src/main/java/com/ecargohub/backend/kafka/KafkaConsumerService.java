@@ -112,15 +112,16 @@ public class KafkaConsumerService {
             }
 
             switch (cmd) {
-            case START -> handleStart(command);
-            case PAUSE -> handlePause(command.vehicleId());
-            case RESUME -> handleResume(command.vehicleId());
-            case STOP -> handleStop(command.vehicleId());
-            case SET_SPEED, INCREASE_SPEED, DECREASE_SPEED -> handleSetSpeed(command);
-            case EMERGENCY_BRAKE -> handleEmergencyBrake(command.vehicleId());
-            case SET_IGNITION, SET_HEADLIGHTS, SET_HIGH_BEAMS, SET_HAZARD_LIGHTS, SET_TURN_SIGNAL, SET_WIPERS, SET_CLIMATE_POWER, SET_CLIMATE_TEMPERATURE, SET_CLIMATE_FAN_SPEED, SET_CLIMATE_MODE -> handleVehicleControl(
-                    command);
-            default -> log.warn("Comando desconocido: {}", cmd);
+                case START -> handleStart(command);
+                case PAUSE -> handlePause(command.vehicleId());
+                case RESUME -> handleResume(command.vehicleId());
+                case STOP -> handleStop(command.vehicleId());
+                case SET_SPEED, INCREASE_SPEED, DECREASE_SPEED -> handleSetSpeed(command);
+                case EMERGENCY_BRAKE -> handleEmergencyBrake(command.vehicleId());
+                case SET_IGNITION, SET_HEADLIGHTS, SET_HIGH_BEAMS, SET_HAZARD_LIGHTS, SET_TURN_SIGNAL, SET_WIPERS,
+                        SET_CLIMATE_POWER, SET_CLIMATE_TEMPERATURE, SET_CLIMATE_FAN_SPEED, SET_CLIMATE_MODE ->
+                        handleVehicleControl(command);
+                default -> log.warn("Comando desconocido: {}", cmd);
             }
 
         } catch (Exception e) {
@@ -432,7 +433,8 @@ public class KafkaConsumerService {
 
             try {
                 long remainingDelay = speed > 0
-                        ? Math.max(200, Math.min(6000, Math.round(STEP_DELAY_MS * 95.0 / speed))) : STEP_DELAY_MS;
+                        ? Math.max(200, Math.min(6000, Math.round(STEP_DELAY_MS * 95.0 / speed)))
+                        : STEP_DELAY_MS;
                 while (remainingDelay > 0 && !handle.isStopped() && !handle.isPaused()
                         && (handle.getTargetSpeedKmh() == null || handle.getTargetSpeedKmh() > 0.0)) {
                     long sleep = Math.min(200, remainingDelay);

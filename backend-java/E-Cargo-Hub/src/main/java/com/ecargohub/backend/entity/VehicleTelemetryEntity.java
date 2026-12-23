@@ -1,16 +1,12 @@
 package com.ecargohub.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "vehicle_telemetry", indexes = {
         @Index(name = "idx_telemetry_vehicle_time", columnList = "vehicle_id, recorded_at DESC") })
-@Getter
-@Setter
 public class VehicleTelemetryEntity {
 
     @Id
@@ -43,4 +39,69 @@ public class VehicleTelemetryEntity {
         if (recordedAt == null)
             recordedAt = OffsetDateTime.now();
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getVehicleId() {
+        return vehicleId;
+    }
+
+    public void setVehicleId(Long vehicleId) {
+        this.vehicleId = vehicleId;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public Integer getProgress() {
+        return progress;
+    }
+
+    public void setProgress(Integer progress) {
+        this.progress = progress;
+    }
+
+    public Double getSpeedKmh() {
+        return speedKmh;
+    }
+
+    public void setSpeedKmh(Double speedKmh) {
+        this.speedKmh = speedKmh;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public OffsetDateTime getRecordedAt() {
+        return recordedAt;
+    }
+
+    public void setRecordedAt(OffsetDateTime recordedAt) {
+        this.recordedAt = recordedAt;
+    }
+
 }

@@ -30,4 +30,37 @@ class KeycloakJwtAuthenticationConverterTest {
         assertTrue(authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN")));
         assertTrue(authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_VIEWER")));
     }
+
+    @Test
+    void ignoresNonCollectionRolesAndFallsBackToSubject() {
+        Jwt noRealmAccess = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .subject("user-0")
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(300))
+                .build();
+        assertTrue(converter.convert(noRealmAccess).getName().equals("user-0"));
+
+        Jwt jwt = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .subject("user-1")
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(300))
+                .claim("realm_access", Map.of("roles", "ADMIN"))
+                .build();
+
+        var authentication = converter.convert(jwt);
+
+        assertTrue(authentication.getName().equals("user-1"));
+
+        Jwt mixedRoles = Jwt.withTokenValue("token")
+                .header("alg", "RS256")
+                .subject("user-2")
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(300))
+                .claim("realm_access", Map.of("roles", List.of("ADMIN", 42)))
+                .build();
+        var mixedAuthentication = converter.convert(mixedRoles);
+        assertTrue(mixedAuthentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN")));
+    }
 }

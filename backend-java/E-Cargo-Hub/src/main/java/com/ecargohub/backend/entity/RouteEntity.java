@@ -2,13 +2,9 @@ package com.ecargohub.backend.entity;
 
 import com.ecargohub.backend.domain.enums.RouteStatusEnum;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 
 @Entity
 @Table(name = "routes")
-@Getter
-@Setter
 public class RouteEntity {
 
     @Id
@@ -41,4 +37,69 @@ public class RouteEntity {
 
     @Embedded
     private GeoLineStringEmbeddable geometry;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public GeoPointEmbeddable getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(GeoPointEmbeddable origin) {
+        this.origin = origin;
+    }
+
+    public GeoPointEmbeddable getDestination() {
+        return destination;
+    }
+
+    public void setDestination(GeoPointEmbeddable destination) {
+        this.destination = destination;
+    }
+
+    public Double getDistanceMeters() {
+        return distanceMeters;
+    }
+
+    public void setDistanceMeters(Double distanceMeters) {
+        this.distanceMeters = distanceMeters;
+    }
+
+    public Long getDurationSeconds() {
+        return durationSeconds;
+    }
+
+    public void setDurationSeconds(Long durationSeconds) {
+        this.durationSeconds = durationSeconds;
+    }
+
+    public RouteStatusEnum getStatus() {
+        return status;
+    }
+
+    public void setStatus(RouteStatusEnum status) {
+        this.status = status;
+    }
+
+    public GeoLineStringEmbeddable getGeometry() {
+        return geometry;
+    }
+
+    public void setGeometry(GeoLineStringEmbeddable geometry) {
+        this.geometry = geometry;
+    }
+
 }

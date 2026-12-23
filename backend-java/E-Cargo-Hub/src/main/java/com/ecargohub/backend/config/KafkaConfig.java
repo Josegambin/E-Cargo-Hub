@@ -11,6 +11,7 @@ import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 
 import tools.jackson.databind.annotation.JsonSerialize;
@@ -49,8 +50,9 @@ public class KafkaConfig {
         // JsonMapper mapper = JsonMapper.builder().build();
 
         // Serializer de Spring Kafka que usa el JsonMapper anterior
-        JsonSerializer<Object> serializer = new JsonSerializer<>();
-        serializer.setAddTypeInfo(false); // sin header __TypeId__
+        JacksonJsonSerializer<Object> serializer = new JacksonJsonSerializer<>();
+        serializer.setAddTypeInfo(false);
+        // sin header __TypeId__
 
         return new DefaultKafkaProducerFactory<>(configProps, new StringSerializer(), serializer);
     }

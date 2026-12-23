@@ -63,6 +63,14 @@ class VehicleEnergyServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> service.getEnergyPercent(999L));
     }
 
+    @Test
+    void consumeDistanceRejectsUnknownVehicle() {
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.consumeDistance(999L, 1000.0));
+    }
+
     private VehicleEntity vehicle(double capacity, double consumption, double remaining) {
         VehicleEntity vehicle = new VehicleEntity();
         vehicle.setEnergyCapacity(capacity);

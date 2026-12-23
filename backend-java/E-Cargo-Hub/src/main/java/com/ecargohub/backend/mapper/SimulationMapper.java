@@ -24,6 +24,6 @@ public interface SimulationMapper {
     // ✅ CORRECCIÓN: Rompe la ambigüedad indicando que el 'name' proviene de la request
     @Mapping(target = "name", source = "request.name")
 
-    @Mapping(target = "simulationSpeed", expression = "java(request.simulationSpeed() != null ? request.simulationSpeed() : 1.0)")
+    @Mapping(target = "simulationSpeed", expression = "java(request != null && request.simulationSpeed() != null ? request.simulationSpeed() : 1.0)")
     SimulationEntity toEntity(CreateSimulationRequest request, VehicleEntity vehicle, RouteEntity route);
 }

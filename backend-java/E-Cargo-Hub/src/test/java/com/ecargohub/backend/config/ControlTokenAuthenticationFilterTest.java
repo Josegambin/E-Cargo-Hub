@@ -51,6 +51,15 @@ class ControlTokenAuthenticationFilterTest {
     }
 
     @Test
+    void rejectsControlCommandsWhenTokenIsNull() throws ServletException, IOException {
+        MockHttpServletResponse response = executeFilter(
+                new ControlTokenAuthenticationFilter(null, errorResponseWriter),
+                controlRequest("/api/v1/vehicles/1/commands", TOKEN));
+
+        assertEquals(503, response.getStatus());
+    }
+
+    @Test
     void rejectsControlCommandsWhenConfiguredTokenIsTooShort() throws ServletException, IOException {
         MockHttpServletResponse response = executeFilter(
                 new ControlTokenAuthenticationFilter("short-token", errorResponseWriter),

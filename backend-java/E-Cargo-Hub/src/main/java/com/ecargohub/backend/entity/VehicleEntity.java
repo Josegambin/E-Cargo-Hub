@@ -5,13 +5,9 @@ import com.ecargohub.backend.domain.VehicleType;
 import com.ecargohub.backend.domain.enums.VehicleEnergyTypeEnum;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 
 @Entity
 @Table(name = "vehicles")
-@Getter
-@Setter
 public class VehicleEntity {
 
     @Id
@@ -67,6 +63,78 @@ public class VehicleEntity {
     public Double getEnergyPercent() {
         return energyCapacity == null || energyCapacity == 0 || remainingEnergy == null ? 100.0
                 : Math.max(0.0, Math.min(100.0, remainingEnergy / energyCapacity * 100.0));
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public VehicleType getType() {
+        return type;
+    }
+
+    public void setType(VehicleType type) {
+        this.type = type;
+    }
+
+    public Double getMaxSpeed() {
+        return maxSpeed;
+    }
+
+    public void setMaxSpeed(Double maxSpeed) {
+        this.maxSpeed = maxSpeed;
+    }
+
+    public VehicleEnergyTypeEnum getEnergyType() {
+        return energyType;
+    }
+
+    public void setEnergyType(VehicleEnergyTypeEnum energyType) {
+        this.energyType = energyType;
+    }
+
+    public Double getEnergyCapacity() {
+        return energyCapacity;
+    }
+
+    public void setEnergyCapacity(Double energyCapacity) {
+        this.energyCapacity = energyCapacity;
+    }
+
+    public Double getEnergyConsumptionPer100() {
+        return energyConsumptionPer100;
+    }
+
+    public void setEnergyConsumptionPer100(Double energyConsumptionPer100) {
+        this.energyConsumptionPer100 = energyConsumptionPer100;
+    }
+
+    public Double getRemainingEnergy() {
+        return remainingEnergy;
+    }
+
+    public void setRemainingEnergy(Double remainingEnergy) {
+        this.remainingEnergy = remainingEnergy;
+    }
+
+    public VehicleStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(VehicleStatus status) {
+        this.status = status;
     }
 
 }

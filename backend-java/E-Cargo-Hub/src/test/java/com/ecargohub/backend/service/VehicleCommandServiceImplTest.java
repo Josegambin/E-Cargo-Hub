@@ -228,6 +228,151 @@ class VehicleCommandServiceImplTest {
         verify(kafkaProducerService, never()).sendVehicleCommand(any());
     }
 
+    @Test
+    void pauseResumeStopAndRequireRunningGuardsAreEnforced() {
+        when(simulationRegistry.isRunning(1L)).thenReturn(false);
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.PAUSE, null)));
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.STOP, null)));
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.EMERGENCY_BRAKE, null)));
+
+        when(simulationRegistry.isRunning(1L)).thenReturn(true);
+        when(simulationRegistry.get(1L)).thenReturn(null);
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.RESUME, null)));
+
+        when(simulationRegistry.get(1L)).thenReturn(runningHandle);
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.RESUME, null)));
+
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.PAUSE, null));
+        runningHandle.pause();
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.RESUME, null));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.STOP, null));
+    }
+
+    @Test
+    void setSpeedAndSpeedAdjustmentValidateEveryBoundary() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_SPEED, null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_SPEED, Double.NaN)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_SPEED, -1.0)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_SPEED,
+                        Double.POSITIVE_INFINITY)));
+
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, null));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.DECREASE_SPEED, null));
+
+        runningHandle.setTargetSpeedKmh(95.0);
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, null));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.DECREASE_SPEED, 10.0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, Double.NaN)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, -1.0)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, 101.0)));
+
+        when(simulationRegistry.get(1L)).thenReturn(null);
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, 10.0)));
+
+        FutureTask<Void> completed = new FutureTask<>(() -> null);
+        completed.run();
+        when(simulationRegistry.get(1L)).thenReturn(
+                new SimulationRegistry.SimulationHandle(1L, completed));
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.DECREASE_SPEED, 10.0)));
+
+        when(simulationRegistry.isRunning(1L)).thenReturn(false);
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.INCREASE_SPEED, 10.0)));
+    }
+
+    @Test
+    void everyControlValueValidatorIsCovered() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_HEADLIGHTS, null)));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_IGNITION, 0.0));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_HIGH_BEAMS, 1.0));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_HAZARD_LIGHTS, 0.0));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_WIPERS, 1.0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_TEMPERATURE, null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_TEMPERATURE, Double.NaN)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_TEMPERATURE, 15.0)));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_FAN_SPEED, null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_FAN_SPEED, Double.POSITIVE_INFINITY)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_FAN_SPEED, -1.0)));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_FAN_SPEED, 8.0)));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_CLIMATE_MODE, null)));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_CLIMATE_MODE, 0.0));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_CLIMATE_MODE, 2.0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_TURN_SIGNAL, null)));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_TURN_SIGNAL, 0.0));
+        service.sendCommand(1L, request(VehicleCommandTypeEnum.SET_TURN_SIGNAL, 1.0));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L,
+                        request(VehicleCommandTypeEnum.SET_TURN_SIGNAL, 3.0)));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, request(null, null)));
+    }
+
+    @Test
+    void startRouteMissingAndIncompleteDataAreRejected() {
+        when(simulationRegistry.isRunning(1L)).thenReturn(false);
+        when(routeRepository.findById(9L)).thenReturn(Optional.empty());
+        assertThrows(com.ecargohub.backend.exception.ResourceNotFoundException.class,
+                () -> service.sendCommand(1L, startRequest(9L)));
+
+        RouteEntity missingPoints = new RouteEntity();
+        when(routeRepository.findById(9L)).thenReturn(Optional.of(missingPoints));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendCommand(1L, startRequest(9L)));
+
+        when(routeRepository.findById(9L)).thenReturn(Optional.of(route(9L)));
+        when(graphHopperService.calculateRoute(38.0, -0.9, 38.2, -1.1, 100.0))
+                .thenReturn(new RouteResponseDto(
+                        java.util.List.of(new double[] { 38.0, -0.9 }), 1000.0, 100.0,
+                        java.util.List.of(50.0)),
+                        new RouteResponseDto(
+                                java.util.List.of(new double[] { 38.0, -0.9 },
+                                        new double[] { 38.2, -1.1 }),
+                                1000.0, 100.0, null));
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, startRequest(9L)));
+        assertThrows(IllegalStateException.class,
+                () -> service.sendCommand(1L, startRequest(9L)));
+    }
+
     private VehicleCommandRequest request(VehicleCommandTypeEnum command, Double value) {
         return new VehicleCommandRequest(command, value, null, null, null, null);
     }

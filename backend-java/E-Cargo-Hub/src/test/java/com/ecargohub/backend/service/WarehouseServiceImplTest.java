@@ -57,6 +57,16 @@ class WarehouseServiceImplTest {
     }
 
     @Test
+    void findByIdMapsExistingWarehouse() {
+        WarehouseEntity entity = new WarehouseEntity();
+        WarehouseDto dto = warehouseDto(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(mapper.toDto(entity)).thenReturn(dto);
+
+        assertEquals(dto, service.findById(1L));
+    }
+
+    @Test
     void createMapsAndSavesWarehouse() {
         CreateWarehouseRequest request = new CreateWarehouseRequest("Central", "Street 1", point());
         WarehouseEntity entity = new WarehouseEntity();
@@ -79,12 +89,34 @@ class WarehouseServiceImplTest {
     }
 
     @Test
+    void updateMapsAndSavesExistingWarehouse() {
+        UpdateWarehouseRequest request = new UpdateWarehouseRequest("Central", "Street 1", point());
+        WarehouseEntity entity = new WarehouseEntity();
+        WarehouseDto dto = warehouseDto(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toDto(entity)).thenReturn(dto);
+
+        assertEquals(dto, service.update(1L, request));
+        verify(mapper).updateEntity(entity, request);
+        verify(repository).save(entity);
+    }
+
+    @Test
     void deleteRemovesExistingWarehouse() {
         when(repository.existsById(1L)).thenReturn(true);
 
         service.delete(1L);
 
         verify(repository).deleteById(1L);
+    }
+
+    @Test
+    void deleteRejectsUnknownWarehouse() {
+        when(repository.existsById(999L)).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> service.delete(999L));
+        verify(repository, never()).deleteById(any());
     }
 
     private GeoPointDto point() {

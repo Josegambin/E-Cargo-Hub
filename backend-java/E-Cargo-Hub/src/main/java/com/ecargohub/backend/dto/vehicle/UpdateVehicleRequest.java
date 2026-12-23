@@ -3,9 +3,7 @@ package com.ecargohub.backend.dto.vehicle;
 import com.ecargohub.backend.domain.VehicleType;
 import com.ecargohub.backend.domain.enums.VehicleEnergyTypeEnum;
 import jakarta.validation.constraints.*;
-import lombok.Builder;
 
-@Builder
 public record UpdateVehicleRequest(
 
         @NotBlank @Size(min = 1, max = 100) String name,

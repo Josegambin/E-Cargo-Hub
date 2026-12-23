@@ -81,4 +81,13 @@ class VehicleStatusServiceTest {
         assertEquals(VehicleEnergyTypeEnum.BATTERY_ELECTRIC, dto.energyType());
         assertEquals("D3", dto.gearPosition());
     }
+
+    @Test
+    void getStatusAllowsMissingEnergyType() {
+        VehicleCurrentStatusEntity entity = new VehicleCurrentStatusEntity();
+        entity.setVehicleId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+
+        assertEquals(null, service.getStatus(1L).orElseThrow().energyType());
+    }
 }

@@ -87,6 +87,23 @@ class VehiclePositionServiceImplTest {
     }
 
     @Test
+    void savePreservesProvidedTimestamp() {
+        VehicleEntity vehicle = new VehicleEntity();
+        OffsetDateTime timestamp = OffsetDateTime.parse("2026-01-01T00:00:00Z");
+        VehiclePositionDto dto = positionDto(1L, timestamp);
+        VehiclePositionDto savedDto = positionDto(1L, timestamp);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(vehicle));
+        when(positionRepository.save(any(VehiclePositionEntity.class))).thenAnswer(invocation -> {
+            VehiclePositionEntity entity = invocation.getArgument(0);
+            assertEquals(timestamp, entity.getTimestamp());
+            return entity;
+        });
+        when(mapper.toDto(any(VehiclePositionEntity.class))).thenReturn(savedDto);
+
+        assertEquals(savedDto, service.save(1L, dto));
+    }
+
+    @Test
     void saveRejectsUnknownVehicleWithoutPersisting() {
         when(vehicleRepository.findById(999L)).thenReturn(Optional.empty());
 

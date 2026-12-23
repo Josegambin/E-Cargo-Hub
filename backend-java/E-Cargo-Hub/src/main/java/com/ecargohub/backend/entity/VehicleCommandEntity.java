@@ -1,8 +1,6 @@
 package com.ecargohub.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -11,8 +9,6 @@ import com.ecargohub.backend.domain.enums.VehicleCommandTypeEnum;
 
 @Entity
 @Table(name = "vehicle_commands", uniqueConstraints = @UniqueConstraint(name = "uk_command_id", columnNames = "command_id"))
-@Getter
-@Setter
 public class VehicleCommandEntity {
 
     @Id
@@ -65,4 +61,77 @@ public class VehicleCommandEntity {
         this.commandId = commandId;
     }
     // ... resto
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public VehicleEntity getVehicle() {
+        return vehicle;
+    }
+
+    public void setVehicle(VehicleEntity vehicle) {
+        this.vehicle = vehicle;
+    }
+
+    public VehicleCommandTypeEnum getCommand() {
+        return command;
+    }
+
+    public void setCommand(VehicleCommandTypeEnum command) {
+        this.command = command;
+    }
+
+    public Double getValue() {
+        return value;
+    }
+
+    public void setValue(Double value) {
+        this.value = value;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(OffsetDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Double getOriginLat() {
+        return originLat;
+    }
+
+    public void setOriginLat(Double originLat) {
+        this.originLat = originLat;
+    }
+
+    public Double getOriginLon() {
+        return originLon;
+    }
+
+    public void setOriginLon(Double originLon) {
+        this.originLon = originLon;
+    }
+
+    public Double getDestLat() {
+        return destLat;
+    }
+
+    public void setDestLat(Double destLat) {
+        this.destLat = destLat;
+    }
+
+    public Double getDestLon() {
+        return destLon;
+    }
+
+    public void setDestLon(Double destLon) {
+        this.destLon = destLon;
+    }
+
 }

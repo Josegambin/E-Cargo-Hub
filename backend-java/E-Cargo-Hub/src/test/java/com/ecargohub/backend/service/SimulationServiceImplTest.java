@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -67,12 +68,34 @@ class SimulationServiceImplTest {
     }
 
     @Test
+    void findAllAndFindByIdMapExistingSimulations() {
+        SimulationEntity entity = new SimulationEntity();
+        SimulationDto dto = simulationDto(1L);
+        when(simulationRepository.findAll()).thenReturn(List.of(entity));
+        when(simulationRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(mapper.toDto(entity)).thenReturn(dto);
+
+        assertEquals(List.of(dto), service.findAll());
+        assertEquals(dto, service.findById(1L));
+    }
+
+    @Test
     void createRejectsUnknownVehicleBeforeLookingUpRoute() {
         CreateSimulationRequest request = new CreateSimulationRequest("Simulation", 999L, 2L, 1.0);
         when(vehicleRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> service.create(request));
         verify(routeRepository, never()).findById(any());
+    }
+
+    @Test
+    void createRejectsUnknownRouteAfterFindingVehicle() {
+        CreateSimulationRequest request = new CreateSimulationRequest("Simulation", 1L, 999L, 1.0);
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(new VehicleEntity()));
+        when(routeRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.create(request));
+        verify(simulationRepository, never()).save(any());
     }
 
     @Test
@@ -111,6 +134,16 @@ class SimulationServiceImplTest {
         when(simulationRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> service.findById(999L));
+    }
+
+    @Test
+    void lifecycleRejectsUnknownSimulation() {
+        when(simulationRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.start(999L));
+        assertThrows(ResourceNotFoundException.class, () -> service.pause(999L));
+        assertThrows(ResourceNotFoundException.class, () -> service.resume(999L));
+        assertThrows(ResourceNotFoundException.class, () -> service.stop(999L));
     }
 
     private SimulationDto simulationDto(Long id) {

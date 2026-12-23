@@ -41,39 +41,39 @@ public class SimulationRegistry {
         return controls.compute(vehicleId, (id, current) -> {
             VehicleControlStateDto state = current == null ? defaultControls(id) : current;
             return switch (command) {
-            case SET_IGNITION -> new VehicleControlStateDto(id, value == 1.0, state.headlightsOn(), state.highBeamsOn(),
-                    state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), state.climateOn(),
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_HEADLIGHTS -> new VehicleControlStateDto(id, state.ignitionOn(), value == 1.0, state.highBeamsOn(),
-                    state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), state.climateOn(),
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_HIGH_BEAMS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    value == 1.0, state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), state.climateOn(),
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_HAZARD_LIGHTS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), value == 1.0, state.turnSignal(), state.wipersOn(), state.climateOn(),
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_TURN_SIGNAL -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), value == 1.0 ? "LEFT" : value == 2.0 ? "RIGHT" : "OFF",
-                    state.wipersOn(), state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(),
-                    state.climateMode());
-            case SET_WIPERS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), value == 1.0, state.climateOn(),
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_CLIMATE_POWER -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), value == 1.0,
-                    state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
-            case SET_CLIMATE_TEMPERATURE -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
-                    state.climateOn(), value, state.climateFanSpeed(), state.climateMode());
-            case SET_CLIMATE_FAN_SPEED -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
-                    state.climateOn(), state.climateTemperatureC(), (int) value, state.climateMode());
-            case SET_CLIMATE_MODE -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
-                    state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
-                    state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(),
-                    value == 0.0 ? "AUTO" : value == 1.0 ? "COOL" : "HEAT");
-            default -> throw new IllegalArgumentException("Not a vehicle control command: " + command);
+                case SET_IGNITION -> new VehicleControlStateDto(id, value == 1.0, state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
+                        state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_HEADLIGHTS -> new VehicleControlStateDto(id, state.ignitionOn(), value == 1.0,
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
+                        state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_HIGH_BEAMS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        value == 1.0, state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), state.climateOn(),
+                        state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_HAZARD_LIGHTS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), value == 1.0, state.turnSignal(), state.wipersOn(), state.climateOn(),
+                        state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_TURN_SIGNAL -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(),
+                        value == 1.0 ? "LEFT" : value == 2.0 ? "RIGHT" : "OFF", state.wipersOn(), state.climateOn(),
+                        state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_WIPERS -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), value == 1.0,
+                        state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_CLIMATE_POWER -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(), value == 1.0,
+                        state.climateTemperatureC(), state.climateFanSpeed(), state.climateMode());
+                case SET_CLIMATE_TEMPERATURE -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
+                        state.climateOn(), value, state.climateFanSpeed(), state.climateMode());
+                case SET_CLIMATE_FAN_SPEED -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
+                        state.climateOn(), state.climateTemperatureC(), (int) value, state.climateMode());
+                case SET_CLIMATE_MODE -> new VehicleControlStateDto(id, state.ignitionOn(), state.headlightsOn(),
+                        state.highBeamsOn(), state.hazardLightsOn(), state.turnSignal(), state.wipersOn(),
+                        state.climateOn(), state.climateTemperatureC(), state.climateFanSpeed(),
+                        value == 0.0 ? "AUTO" : value == 1.0 ? "COOL" : "HEAT");
+                default -> throw new IllegalArgumentException("Not a vehicle control command: " + command);
             };
         });
     }
@@ -190,7 +190,7 @@ public class SimulationRegistry {
         }
 
         public boolean isFinished() {
-            return future.isDone() || future.isCancelled();
+            return future.isDone();
         }
     }
 }

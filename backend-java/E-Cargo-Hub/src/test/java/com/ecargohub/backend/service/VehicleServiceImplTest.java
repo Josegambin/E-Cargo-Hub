@@ -61,6 +61,16 @@ class VehicleServiceImplTest {
     }
 
     @Test
+    void findByIdMapsExistingVehicle() {
+        VehicleEntity entity = entity(1L);
+        VehicleDto dto = dto(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(mapper.toDto(entity)).thenReturn(dto);
+
+        assertEquals(dto, service.findById(1L));
+    }
+
+    @Test
     void createSetsStatusAndDefaultEnergyValues() {
         VehicleEntity entity = new VehicleEntity();
         CreateVehicleRequest request = new CreateVehicleRequest("V1", VehicleType.CAR, 100.0,
@@ -76,6 +86,40 @@ class VehicleServiceImplTest {
         assertEquals(75.0, entity.getEnergyCapacity());
         assertEquals(18.0, entity.getEnergyConsumptionPer100());
         assertEquals(75.0, entity.getRemainingEnergy());
+    }
+
+    @Test
+    void createPreservesExistingFuelConfigurationAndDefaults() {
+        VehicleEntity fuel = new VehicleEntity();
+        fuel.setEnergyType(VehicleEnergyTypeEnum.FUEL);
+        fuel.setEnergyCapacity(80.0);
+        fuel.setEnergyConsumptionPer100(10.0);
+        CreateVehicleRequest preserve = new CreateVehicleRequest("V1", VehicleType.CAR, 100.0,
+                null, null, null);
+        when(mapper.toEntity(preserve)).thenReturn(fuel);
+        when(repository.save(fuel)).thenReturn(fuel);
+        when(mapper.toDto(fuel)).thenReturn(dto(1L));
+
+        service.create(preserve);
+
+        assertEquals(VehicleEnergyTypeEnum.FUEL, fuel.getEnergyType());
+        assertEquals(80.0, fuel.getEnergyCapacity());
+        assertEquals(10.0, fuel.getEnergyConsumptionPer100());
+        assertEquals(80.0, fuel.getRemainingEnergy());
+
+        VehicleEntity defaults = new VehicleEntity();
+        CreateVehicleRequest explicit = new CreateVehicleRequest("V2", VehicleType.CAR, 100.0,
+                VehicleEnergyTypeEnum.FUEL, 60.0, 8.0);
+        when(mapper.toEntity(explicit)).thenReturn(defaults);
+        when(repository.save(defaults)).thenReturn(defaults);
+        when(mapper.toDto(defaults)).thenReturn(dto(2L));
+
+        service.create(explicit);
+
+        assertEquals(VehicleEnergyTypeEnum.FUEL, defaults.getEnergyType());
+        assertEquals(60.0, defaults.getEnergyCapacity());
+        assertEquals(8.0, defaults.getEnergyConsumptionPer100());
+        assertEquals(60.0, defaults.getRemainingEnergy());
     }
 
     @Test
@@ -106,6 +150,26 @@ class VehicleServiceImplTest {
 
         assertEquals(50.0, entity.getRemainingEnergy());
         verify(repository).save(entity);
+    }
+
+    @Test
+    void updateInitializesRemainingEnergyAndAcceptsValidRemainingEnergy() {
+        VehicleEntity entity = entity(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(repository.save(entity)).thenReturn(entity);
+        when(mapper.toDto(entity)).thenReturn(dto(1L));
+        UpdateVehicleRequest request = new UpdateVehicleRequest("V1", VehicleType.CAR, 100.0,
+                VehicleEnergyTypeEnum.FUEL, 60.0, 8.0, null);
+
+        service.update(1L, request);
+
+        assertEquals(60.0, entity.getRemainingEnergy());
+
+        UpdateVehicleRequest remaining = new UpdateVehicleRequest("V1", VehicleType.CAR, 100.0,
+                null, null, null, 30.0);
+        service.update(1L, remaining);
+
+        assertEquals(30.0, entity.getRemainingEnergy());
     }
 
     @Test

@@ -68,6 +68,19 @@ class VehicleTelemetryServiceTest {
     }
 
     @Test
+    void getRangeUsesFromOrToOnlyWhenOneBoundaryIsMissing() {
+        OffsetDateTime from = OffsetDateTime.parse("2026-01-01T00:00:00Z");
+        OffsetDateTime to = OffsetDateTime.parse("2026-01-02T00:00:00Z");
+        when(repository.findByVehicleIdAndRecordedAtGreaterThanEqualOrderByRecordedAtAsc(1L, from))
+                .thenReturn(List.of(telemetry(1L, from)));
+        when(repository.findByVehicleIdAndRecordedAtLessThanEqualOrderByRecordedAtAsc(1L, to))
+                .thenReturn(List.of(telemetry(1L, to)));
+
+        assertEquals(1, service.getRange(1L, from, null).size());
+        assertEquals(1, service.getRange(1L, null, to).size());
+    }
+
+    @Test
     void getRangeRejectsMissingBoundaries() {
         assertThrows(IllegalArgumentException.class, () -> service.getRange(1L, null, null));
     }

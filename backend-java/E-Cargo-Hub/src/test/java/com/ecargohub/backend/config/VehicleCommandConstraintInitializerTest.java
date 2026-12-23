@@ -54,4 +54,17 @@ class VehicleCommandConstraintInitializerTest {
 
         verify(jdbcTemplate, times(2)).execute(anyString());
     }
+
+    @Test
+    void rebuildsConstraintWhenDefinitionIsIncomplete() {
+        doReturn("CHECK (command IN ('START', 'PAUSE'))").when(jdbcTemplate)
+                .query(anyString(), any(ResultSetExtractor.class),
+                        eq("vehicle_commands_command_check"));
+        VehicleCommandConstraintInitializer initializer =
+                new VehicleCommandConstraintInitializer(jdbcTemplate);
+
+        initializer.run(applicationArguments);
+
+        verify(jdbcTemplate, times(2)).execute(anyString());
+    }
 }

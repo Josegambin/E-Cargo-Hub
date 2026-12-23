@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 /**
  * Puente opcional hacia el VHAL del emulador AAOS mediante ADB.
- *
  * <p>
  * El emulador Automotive no expone ningún servidor gRPC en el puerto 45001; la vía soportada desde el host es
  * {@code adb shell cmd car_service
@@ -96,7 +95,8 @@ public class VhalBridgeService {
             // Autonomía: misma fórmula que la app (VehicleDeviceService):
             // capacidad * porcentaje / consumo-por-100, convertida a metros para el VHAL.
             double rangeKm = energyCapacity > 0 && energyConsumptionPer100 > 0
-                    ? energyCapacity * energyPercent / energyConsumptionPer100 : 0.0;
+                    ? energyCapacity * energyPercent / energyConsumptionPer100
+                    : 0.0;
             inject("RANGE_REMAINING", 0, rangeKm * 1000.0);
             inject("GEAR_SELECTION", 0, gearSelection(gearPosition));
             inject("CURRENT_GEAR", 0, currentGear(gearPosition));
@@ -132,7 +132,8 @@ public class VhalBridgeService {
             inject("PARKING_BRAKE", 0, 1.0);
             // Autonomía restante al detenerse
             double rangeKm = energyCapacity > 0 && energyConsumptionPer100 > 0
-                    ? energyCapacity * energyPercent / energyConsumptionPer100 : 0.0;
+                    ? energyCapacity * energyPercent / energyConsumptionPer100
+                    : 0.0;
             inject("RANGE_REMAINING", 0, rangeKm * 1000.0);
         });
     }
@@ -224,8 +225,8 @@ public class VhalBridgeService {
 
     private static String typeFlag(String property) {
         return switch (property) {
-        case "GEAR_SELECTION", "CURRENT_GEAR" -> "-i";
-        default -> "-f";
+            case "GEAR_SELECTION", "CURRENT_GEAR" -> "-i";
+            default -> "-f";
         };
     }
 

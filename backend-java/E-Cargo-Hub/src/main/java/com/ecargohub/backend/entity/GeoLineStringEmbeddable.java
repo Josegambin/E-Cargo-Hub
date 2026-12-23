@@ -1,16 +1,12 @@
 package com.ecargohub.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
 @Embeddable
-@Getter
-@Setter
 public class GeoLineStringEmbeddable {
 
     @Column(name = "geometry_type")
@@ -44,4 +40,21 @@ public class GeoLineStringEmbeddable {
             }
         }
     }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public List<List<Double>> getCoordinates() {
+        return coordinates;
+    }
+
+    public void setCoordinates(List<List<Double>> coordinates) {
+        this.coordinates = coordinates;
+    }
+
 }

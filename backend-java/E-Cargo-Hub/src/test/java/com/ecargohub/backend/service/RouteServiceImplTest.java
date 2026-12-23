@@ -60,6 +60,18 @@ class RouteServiceImplTest {
     }
 
     @Test
+    void findAllAndFindByIdMapExistingRoutes() {
+        RouteEntity entity = new RouteEntity();
+        RouteDto dto = routeDto(1L);
+        when(repository.findAll()).thenReturn(List.of(entity));
+        when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(routeMapper.toDto(entity)).thenReturn(dto);
+
+        assertEquals(List.of(dto), service.findAll());
+        assertEquals(dto, service.findById(1L));
+    }
+
+    @Test
     void findByIdRejectsUnknownRoute() {
         when(repository.findById(999L)).thenReturn(Optional.empty());
 
@@ -84,6 +96,13 @@ class RouteServiceImplTest {
         assertEquals(1500.0, entity.getDistanceMeters());
         assertEquals(120L, entity.getDurationSeconds());
         verify(repository, org.mockito.Mockito.times(2)).save(entity);
+    }
+
+    @Test
+    void calculateRouteRejectsUnknownRoute() {
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.calculateRoute(999L));
     }
 
     @Test
@@ -117,6 +136,15 @@ class RouteServiceImplTest {
 
         assertThrows(ResourceNotFoundException.class, () -> service.delete(999L));
         verify(repository, never()).deleteById(any());
+    }
+
+    @Test
+    void deleteRemovesExistingRoute() {
+        when(repository.existsById(1L)).thenReturn(true);
+
+        service.delete(1L);
+
+        verify(repository).deleteById(1L);
     }
 
     private GeoPointDto point(double latitude, double longitude) {
