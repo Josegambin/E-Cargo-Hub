@@ -43,6 +43,6 @@ public class FleetEventService {
     private void emit(FleetEventTypeEnum type, Long vehicleId, String status, String message) {
         FleetEventDto event = FleetEventDto.of(type, vehicleId, status, message);
         messagingTemplate.convertAndSend(TOPIC, (Object) event);
-        log.info("📢 Evento de flota: {} -> {}", type, message);
+        log.info("Evento de flota: {} -> {}", type, message);
     }
 }

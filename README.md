@@ -215,6 +215,7 @@ Toda la documentación del proyecto está organizada en la carpeta `docs/`:
 | `docs/DATA_MODEL.md` | Modelo de datos (ERD, tablas, índices) |
 | `docs/API.md` | Referencia completa de la API REST y WebSocket |
 | `docs/DEPLOYMENT.md` | Guía de despliegue |
+| `docs/TESTING.md` | Estrategia de tests unitarios y E2E con Rest Assured |
 | `docs/AAOS_INTEGRATION.md` | Puente Android Automotive, sensores y control de simulaciones |
 | `docs/TROUBLESHOOTING.md` | Solución a problemas comunes |
 | `docs/DOSSIER.md` | Dossier técnico extenso del proyecto |
@@ -282,10 +283,21 @@ client.activate();
 cd backend-java/E-Cargo-Hub
 ./mvnw test
 
+# Backend E2E (Docker Compose + JUnit 5 + Rest Assured)
+./mvnw -Pe2e verify
+
 # Frontend
 cd frontend-angular/simulador-logistico-web
 npm test
 ```
+
+Las pruebas E2E arrancan un stack Compose aislado con PostgreSQL, Kafka, Redis,
+Keycloak, GraphHopper mock y el backend. El stack se elimina al finalizar.
+Requiere Docker Desktop o Docker Engine con `docker compose`.
+
+Consulta [docs/TESTING.md](./docs/TESTING.md) para conocer los requisitos,
+los casos E2E, el uso de Rest Assured, la limpieza del stack y la resolución
+de problemas.
 
 ---
 

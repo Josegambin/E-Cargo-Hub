@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/route"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "paths": [
+        {
+          "distance": 1000.0,
+          "time": 72000.0,
+          "points": {
+            "coordinates": [
+              [-0.8844, 38.1408],
+              [-0.945, 38.1036],
+              [-1.005, 38.0664],
+              [-1.065, 38.0292],
+              [-1.1307, 37.9922]
+            ]
+          },
+          "details": {
+            "max_speed": [
+              [0, 4, 50.0]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

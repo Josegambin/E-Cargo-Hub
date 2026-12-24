@@ -90,13 +90,13 @@ public class SimulationRegistry {
     public SimulationHandle register(Long vehicleId, Future<?> future) {
         SimulationHandle handle = new SimulationHandle(vehicleId, future);
         active.put(vehicleId, handle);
-        log.info("🟢 Simulación registrada para vehículo {}", vehicleId);
+        log.info("Simulación registrada para vehículo {}", vehicleId);
         return handle;
     }
 
     public void unregister(Long vehicleId, SimulationHandle handle) {
         active.computeIfPresent(vehicleId, (k, current) -> current == handle ? null : current);
-        log.info("🔴 Simulación desregistrada para vehículo {}", vehicleId);
+        log.info("Simulación desregistrada para vehículo {}", vehicleId);
     }
 
     public void cancel(Long vehicleId) {
@@ -104,7 +104,7 @@ public class SimulationRegistry {
         if (h != null) {
             h.requestStop();
             h.getFuture().cancel(true);
-            log.warn("🛑 Simulación cancelada para vehículo {}", vehicleId);
+            log.warn("Simulación cancelada para vehículo {}", vehicleId);
         }
     }
 

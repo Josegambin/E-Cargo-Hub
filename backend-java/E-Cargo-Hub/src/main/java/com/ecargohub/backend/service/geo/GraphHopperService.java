@@ -30,7 +30,7 @@ public class GraphHopperService {
                 protected boolean removeEldestEntry(Map.Entry<String, RouteResponseDto> eldest) {
                     boolean remove = size() > CACHE_MAX;
                     if (remove) {
-                        log.debug("🗑️ Caché llena, descartando ruta: {}", eldest.getKey());
+                        log.debug("Caché llena, descartando ruta: {}", eldest.getKey());
                     }
                     return remove;
                 }
@@ -56,7 +56,7 @@ public class GraphHopperService {
         // 1. Intentar desde caché
         RouteResponseDto cached = routeCache.get(cacheKey);
         if (cached != null) {
-            log.info("📦 Ruta servida desde caché: {} ({} puntos)", cacheKey, cached.coordinates().size());
+            log.info("Ruta servida desde caché: {} ({} puntos)", cacheKey, cached.coordinates().size());
             return cached;
         }
 
@@ -66,7 +66,7 @@ public class GraphHopperService {
 
         // 2. Llamar a GraphHopper
         try {
-            log.info("🛰️ Solicitando ruta a GraphHopper: [{}, {}] -> [{}, {}]", startLat, startLon, endLat, endLon);
+            log.info("Solicitando ruta a GraphHopper: [{}, {}] -> [{}, {}]", startLat, startLon, endLat, endLon);
 
             JsonNode response = restClient.get()
                     .uri(uriBuilder -> uriBuilder.path("/route").queryParam("point", startLat + "," + startLon)
@@ -96,7 +96,7 @@ public class GraphHopperService {
                 RouteResponseDto route = new RouteResponseDto(coordinates, distance, time, speedLimits);
 
                 routeCache.put(cacheKey, route);
-                log.info("✅ Ruta GraphHopper cacheada: {} ({} puntos, {}m)", cacheKey, coordinates.size(), distance);
+                log.info("Ruta GraphHopper cacheada: {} ({} puntos, {}m)", cacheKey, coordinates.size(), distance);
 
                 return route;
             }
@@ -104,13 +104,13 @@ public class GraphHopperService {
             throw new IllegalStateException("GraphHopper did not return a routed path");
 
         } catch (IllegalStateException e) {
-            log.error("❌ Unable to calculate a route with per-road speed limits: {}", e.getMessage());
+            log.error("Unable to calculate a route with per-road speed limits: {}", e.getMessage());
             throw new IllegalStateException("Route unavailable: " + e.getMessage(), e);
         } catch (RestClientException e) {
             log.error("GraphHopper routing service is unavailable: {}", e.getMessage());
             throw new ExternalServiceUnavailableException("GraphHopper routing service is unavailable", e);
         } catch (Exception e) {
-            log.error("❌ Unable to calculate a route with per-road speed limits: {}", e.getMessage());
+            log.error("Unable to calculate a route with per-road speed limits: {}", e.getMessage());
             throw new IllegalStateException("Could not calculate route from GraphHopper: " + e.getMessage(), e);
         }
     }
@@ -200,7 +200,7 @@ public class GraphHopperService {
     public void clearCache() {
         int size = routeCache.size();
         routeCache.clear();
-        log.info("🗑️ Caché de rutas limpiada ({} entradas eliminadas)", size);
+        log.info("Caché de rutas limpiada ({} entradas eliminadas)", size);
     }
 
     /**

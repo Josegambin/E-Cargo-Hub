@@ -92,7 +92,7 @@ public class KafkaConsumerService {
 
     @KafkaListener(topics = "vehicle-commands", groupId = "e-cargo-hub-consumers", containerFactory = "stringKafkaListenerContainerFactory")
     public void listenVehicleCommands(String messageString) {
-        log.info("📥 ¡EVENTO DETECTADO EN KAFKA!: {}", messageString);
+        log.info("EVENTO DETECTADO EN KAFKA: {}", messageString);
 
         try {
             VehicleCommandDto command = objectMapper.readValue(messageString, VehicleCommandDto.class);
@@ -102,7 +102,7 @@ public class KafkaConsumerService {
                 return;
             }
 
-            log.info("📦 Mapeado a DTO -> Comando: {}, Vehículo: {}, commandId: {}", command.command(),
+            log.info("Mapeado a DTO -> Comando: {}, Vehículo: {}, commandId: {}", command.command(),
                     command.vehicleId(), command.commandId());
 
             VehicleCommandTypeEnum cmd = command.command();
@@ -125,7 +125,7 @@ public class KafkaConsumerService {
             }
 
         } catch (Exception e) {
-            log.error("❌ Error procesando el evento: {}", e.getMessage(), e);
+            log.error("Error procesando el evento: {}", e.getMessage(), e);
             throw new RuntimeException("Error procesando comando de Kafka", e);
         }
     }
@@ -142,7 +142,7 @@ public class KafkaConsumerService {
             return;
         }
         if (simulationRegistry.isRunning(vehicleId)) {
-            log.warn("⚠️ Vehículo {} ya tiene una simulación activa. Ignorando START.", vehicleId);
+            log.warn("Vehículo {} ya tiene una simulación activa. Ignorando START.", vehicleId);
             return;
         }
 
@@ -171,15 +171,15 @@ public class KafkaConsumerService {
     private void handlePause(Long vehicleId) {
         SimulationHandle h = simulationRegistry.get(vehicleId);
         if (h == null) {
-            log.warn("⚠️ PAUSE sobre vehículo {} sin simulación activa", vehicleId);
+            log.warn("PAUSE sobre vehículo {} sin simulación activa", vehicleId);
             return;
         }
         if (h.isPaused()) {
-            log.warn("⚠️ Vehículo {} ya está pausado", vehicleId);
+            log.warn("Vehículo {} ya está pausado", vehicleId);
             return;
         }
         h.pause();
-        log.info("⏸️ Vehículo {} pausado", vehicleId);
+        log.info("Vehículo {} pausado", vehicleId);
         emitPaused(vehicleId);
         fleetEventService.vehiclePaused(vehicleId); // 🆕
     }
@@ -200,6 +200,9 @@ public class KafkaConsumerService {
         paused.put("status", "PAUSADO");
         paused.put("timestamp", System.currentTimeMillis());
         messagingTemplate.convertAndSend("/topic/vehicle-status/" + vehicleId, (Object) paused);
+        vehicleStatusService.getStatus(vehicleId)
+                .ifPresent(current -> vehicleStatusService.updateStatus(vehicleId, current.latitude(),
+                        current.longitude(), current.progress(), 0.0, "PAUSADO", energyPercent, energyType, "N"));
         double energyCapacity = vehicleRepository.findById(vehicleId).map(v -> v.getEnergyCapacity()).orElse(0.0);
         double energyConsumptionPer100 = vehicleRepository.findById(vehicleId)
                 .map(v -> v.getEnergyConsumptionPer100() == null ? 0.0 : v.getEnergyConsumptionPer100()).orElse(0.0);
@@ -210,15 +213,15 @@ public class KafkaConsumerService {
     private void handleResume(Long vehicleId) {
         SimulationHandle h = simulationRegistry.get(vehicleId);
         if (h == null) {
-            log.warn("⚠️ RESUME sobre vehículo {} sin simulación activa", vehicleId);
+            log.warn("RESUME sobre vehículo {} sin simulación activa", vehicleId);
             return;
         }
         if (!h.isPaused()) {
-            log.warn("⚠️ Vehículo {} no está pausado", vehicleId);
+            log.warn("Vehículo {} no está pausado", vehicleId);
             return;
         }
         h.resume();
-        log.info("▶️ Vehículo {} reanudado", vehicleId);
+        log.info("Vehículo {} reanudado", vehicleId);
         emitStatus(vehicleId, "EN_RUTA");
         fleetEventService.vehicleResumed(vehicleId); // 🆕
     }
@@ -226,11 +229,11 @@ public class KafkaConsumerService {
     private void handleStop(Long vehicleId) {
         SimulationHandle h = simulationRegistry.get(vehicleId);
         if (h == null) {
-            log.warn("⚠️ STOP sobre vehículo {} sin simulación activa", vehicleId);
+            log.warn("STOP sobre vehículo {} sin simulación activa", vehicleId);
             return;
         }
         h.requestStop();
-        log.info("🛑 Vehículo {} detenido por comando", vehicleId);
+        log.info("Vehículo {} detenido por comando", vehicleId);
         fleetEventService.vehicleStopped(vehicleId); // 🆕
     }
 
@@ -314,12 +317,12 @@ public class KafkaConsumerService {
         double energyPercent = vehicleEnergyService.getEnergyPercent(vehicleId);
         boolean lowEnergyAlertSent = false;
 
-        log.info("🚀 Simulación iniciada para vehículo {}. Puntos: {}", vehicleId, total);
+        log.info("Simulación iniciada para vehículo {}. Puntos: {}", vehicleId, total);
 
         int i = 0;
         while (i < total) {
             if (handle.isStopped()) {
-                log.info("🛑 Vehículo {} detenido en punto {}/{}", vehicleId, i, total);
+                log.info("Vehículo {} detenido en punto {}/{}", vehicleId, i, total);
                 handle.setState(VehicleStatusEnum.STOPPED);
                 emitStopMessage(vehicleId, coords.get(Math.max(0, i - 1)));
                 return;
@@ -484,7 +487,7 @@ public class KafkaConsumerService {
             log.warn("No se pudo persistir punto final: {}", e.getMessage());
         }
 
-        log.info("🏁 Vehículo {} llegó a destino ({}, {})", vehicleId, finalLat, finalLon);
+        log.info("Vehículo {} llegó a destino ({}, {})", vehicleId, finalLat, finalLon);
         fleetEventService.vehicleCompleted(vehicleId); // 🆕
     }
 

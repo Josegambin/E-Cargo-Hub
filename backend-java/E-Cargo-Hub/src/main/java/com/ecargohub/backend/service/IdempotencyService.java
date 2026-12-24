@@ -39,7 +39,7 @@ public class IdempotencyService {
             return true; // primera vez
         }
 
-        log.warn("🔁 Comando duplicado detectado: {} — descartado", commandId);
+        log.warn("Comando duplicado detectado: {} — descartado", commandId);
         return false;
     }
 

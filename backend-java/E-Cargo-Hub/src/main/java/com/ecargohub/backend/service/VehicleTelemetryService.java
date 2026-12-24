@@ -75,7 +75,7 @@ public class VehicleTelemetryService {
     public long deleteAll(Long vehicleId) {
         long count = repository.findByVehicleIdOrderByRecordedAtAsc(vehicleId).size();
         repository.deleteByVehicleId(vehicleId);
-        log.info("🗑️ Borrados {} puntos de telemetría para vehículo {}", count, vehicleId);
+        log.info("Borrados {} puntos de telemetría para vehículo {}", count, vehicleId);
         return count;
     }
 

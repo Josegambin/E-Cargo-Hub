@@ -35,11 +35,11 @@ export class WebSocketService {
 
     connect(): void {
         if (this.client?.active) {
-            console.warn('⚠️ WebSocket ya está conectado');
+            console.warn('WebSocket ya está conectado');
             return;
         }
 
-        console.log('🔌 Conectando WebSocket nativo a', environment.wsUrlNative);
+        console.log('Conectando WebSocket nativo a', environment.wsUrlNative);
 
         const client = new Client({
             brokerURL: environment.wsUrlNative,   // 👈 WebSocket nativo
@@ -57,22 +57,22 @@ export class WebSocketService {
             },
 
             onConnect: () => {
-                console.log('🟢 WebSocket conectado');
+                console.log('WebSocket conectado');
                 this.connected.set(true);
                 this.applyPendingSubscriptions();
             },
 
             onDisconnect: () => {
-                console.log('🔴 WebSocket desconectado');
+                console.log('WebSocket desconectado');
                 this.connected.set(false);
             },
 
             onStompError: (frame) => {
-                console.error('❌ Error STOMP:', frame.headers['message'], frame.body);
+                console.error('Error STOMP:', frame.headers['message'], frame.body);
             },
 
             onWebSocketError: (event) => {
-                console.error('❌ Error WebSocket:', event);
+                console.error('Error WebSocket:', event);
             }
         });
 
@@ -91,7 +91,7 @@ export class WebSocketService {
         this.client?.deactivate();
         this.client = null;
         this.connected.set(false);
-        console.log('🔌 WebSocket desconectado');
+        console.log('WebSocket desconectado');
     }
 
     private scheduleTokenRefresh(client: Client): void {
@@ -154,12 +154,12 @@ export class WebSocketService {
                 const telemetry: websocketMessage = JSON.parse(msg.body);
                 this.telemetrySubject.next(telemetry);
             } catch (e) {
-                console.error('❌ Error parseando telemetría:', e);
+                console.error('Error parseando telemetría:', e);
             }
         });
 
         this.subscriptions.set(topic, sub);
-        console.log(`📡 Suscrito a ${topic}`);
+        console.log(`Suscrito a ${topic}`);
     }
 
     unsubscribeFromVehicle(vehicleId: number): void {
@@ -168,7 +168,7 @@ export class WebSocketService {
         if (sub) {
             sub.unsubscribe();
             this.subscriptions.delete(topic);
-            console.log(`🔕 Desuscrito de ${topic}`);
+            console.log(`Desuscrito de ${topic}`);
         }
     }
 
@@ -180,7 +180,7 @@ export class WebSocketService {
         if (this.client?.connected) {
             this.doSubscribeFleet();
         } else {
-            console.log('⏳ Suscripción a fleet-status pendiente de conexión');
+            console.log('Suscripción a fleet-status pendiente de conexión');
         }
     }
 
@@ -199,12 +199,12 @@ export class WebSocketService {
                 this.lastEvents.set([event, ...current].slice(0, 50));
 
             } catch (e) {
-                console.error('❌ Error parseando evento de flota:', e);
+                console.error('Error parseando evento de flota:', e);
             }
         });
 
         this.subscriptions.set('/topic/fleet-status', sub);
-        console.log('📢 Suscrito a /topic/fleet-status');
+        console.log('Suscrito a /topic/fleet-status');
     }
 }
 

@@ -295,7 +295,7 @@ sequenceDiagram
 - Frontend Angular completo.
 - Docker Compose con todos los servicios.
 - Migraciones Flyway.
-- Tests unitarios e integración.
+- Tests unitarios, integración y E2E.
 
 ### Medio plazo
 

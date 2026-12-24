@@ -19,6 +19,7 @@ y este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 - Migraciones Flyway.
 - Perfiles dev/prod.
 - Tests unitarios y de integración.
+- Suite E2E API con JUnit 5, Rest Assured y Docker Compose.
 
 ---
 

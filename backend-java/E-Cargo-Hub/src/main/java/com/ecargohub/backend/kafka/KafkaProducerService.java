@@ -35,10 +35,10 @@ public class KafkaProducerService {
         // Ejecución asíncrona nativa sin llamadas bloqueantes (.get())
         kafkaTemplate.send(message).whenComplete((result, ex) -> {
             if (ex != null) {
-                log.error("❌ Kafka en segundo plano reportó error (Revisa los listeners en el puerto 8085): {}",
+                log.error("Kafka en segundo plano reportó error (Revisa los listeners en el puerto 8085): {}",
                         ex.getMessage());
             } else {
-                log.info("✅ Mensaje confirmado por Kafka en segundo plano: offset={}",
+                log.info("Mensaje confirmado por Kafka en segundo plano: offset={}",
                         result.getRecordMetadata().offset());
             }
         });

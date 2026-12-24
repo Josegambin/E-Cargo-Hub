@@ -357,8 +357,9 @@ docker compose up -d
 | Componentes Angular | ~10 |
 | Endpoints REST | ~12 |
 | Canales WebSocket | 3 |
-| Tests unitarios | pendiente |
-| Cobertura de tests | pendiente |
+| Tests unitarios | 202 tests automatizados |
+| Tests E2E API | 6 tests con JUnit 5 + Rest Assured |
+| Cobertura de tests | 87% de instrucciones |
 
 ---
 
@@ -369,8 +370,8 @@ docker compose up -d
 | Nivel | Herramienta | Cobertura |
 |---|---|---|
 | Unitarias | JUnit 5 + Mockito | Servicios |
-| Integración | Spring Boot Test + Testcontainers | Repositorios + Kafka |
-| E2E | Postman / Newman | API completa |
+| Integración | Spring Boot Test | Repositorios + Kafka |
+| E2E API | JUnit 5 + Rest Assured + Docker Compose | API real completa |
 | Frontend | Jasmine + Karma | Componentes |
 
 ### 9.2. Casos de prueba principales
@@ -386,7 +387,9 @@ docker compose up -d
 
 ### 9.3. Resultados
 
-**Estado actual:** pruebas manuales exhaustivas mediante Postman. Tests automatizados pendientes.
+**Estado actual:** el backend tiene 202 tests unitarios y 6 tests E2E API
+automatizados. La suite E2E levanta PostgreSQL, Kafka, Redis, Keycloak,
+GraphHopper mock y el backend, y valida la API real mediante Rest Assured.
 
 ---
 
@@ -438,7 +441,7 @@ docker compose up -d     # → Deploy
 - ✅ Integración con GraphHopper.
 - ✅ Documentación completa.
 - ⏳ Frontend Angular (en desarrollo).
-- ⏳ Tests automatizados (pendiente).
+- ✅ Tests unitarios y E2E API automatizados.
 - ⏳ Autenticación JWT (pendiente).
 
 ### 11.2. Trabajo futuro
@@ -450,7 +453,7 @@ docker compose up -d     # → Deploy
 - Login con OAuth2 (Google).
 - CRUD completo de usuarios.
 - Paginación en listados.
-- Tests automatizados.
+- Completar tests de navegador con Playwright.
 
 **Medio plazo:**
 

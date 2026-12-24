@@ -85,7 +85,7 @@ refactor(service): extraer lógica de simulación a clase propia
 1. **Haz fork** del repositorio.
 2. **Crea una rama** desde `develop`.
 3. **Realiza tus cambios** siguiendo el estilo del proyecto.
-4. **Ejecuta los tests** localmente (`./mvnw test` y `npm test`).
+4. **Ejecuta los tests** localmente (`./mvnw test`, `./mvnw -Pe2e verify` y `npm test`).
 5. **Actualiza la documentación** si es necesario.
 6. **Actualiza el CHANGELOG** en la sección `[Unreleased]`.
 7. **Abre un Pull Request** hacia `develop`.
@@ -200,7 +200,10 @@ ORDER BY v.created_at DESC;
 
 - **Cobertura mínima**: 60%.
 - **Tests unitarios**: en `src/test/java/...` para el backend, `*.spec.ts` para el frontend.
-- **Tests de integración**: con `@SpringBootTest` y Testcontainers.
+- **Tests E2E API**: JUnit 5 + Rest Assured + Docker Compose.
+- **Stack E2E**: PostgreSQL/PostGIS, Kafka, Redis, Keycloak y GraphHopper mock.
+- **Comando**: `cd backend-java/E-Cargo-Hub && ./mvnw -Pe2e verify`.
+- **Detalle**: consulta [docs/TESTING.md](./docs/TESTING.md).
 - **Nombres descriptivos**:
 
 ```java

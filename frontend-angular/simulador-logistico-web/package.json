@@ -7,7 +7,8 @@
     "build": "ng build",
     "generate:api": "openapi-generator-cli generate -i ../../openapi/openapi.yaml -g typescript-angular -o src/app/api --additional-properties=ngVersion=22.2.1,providedInRoot=true,serviceSuffix=Service,modelPropertyNaming=original",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless"
   },
   "private": true,
   "dependencies": {
