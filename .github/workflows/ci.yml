@@ -35,6 +35,42 @@ jobs:
       - name: Run backend tests
         run: mvn test
 
+  e2e:
+    name: Backend E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend-java/E-Cargo-Hub
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run backend E2E tests
+        run: mvn -Pe2e verify -Dsurefire.skipTests=true
+
+      - name: Upload E2E reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-e2e-reports
+          path: backend-java/E-Cargo-Hub/target/failsafe-reports/
+          if-no-files-found: ignore
+
+      - name: Clean up E2E Docker stack
+        if: always()
+        working-directory: infrastructure
+        run: docker compose -p ecargo-hub-e2e -f docker-compose.e2e.yml down --volumes --remove-orphans
+        continue-on-error: true
+
   # frontend:
   #   name: Frontend tests and build
   #   runs-on: ubuntu-latest
